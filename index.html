@@ -96,10 +96,16 @@
                 -webkit-user-select: none;
             }
 
+            html {
+                height: 100%;
+            }
+
             body {
                 background-color: var(--bg-base);
                 color: var(--text-main);
                 font-family: var(--font-game);
+                height: 100%;
+                overflow-y: auto;
             }
 
             button:focus-visible,
@@ -198,16 +204,16 @@
             background: var(--card-surface);
             border: 3px solid var(--card-border);
             border-bottom: 5px solid var(--card-border);
-            border-radius: 1rem;
-            padding: 0.85rem 1rem;
+            border-radius: 0.9rem;
+            padding: 0.6rem 0.85rem;
             font-family: var(--font-game);
-            font-size: 1.05rem;
+            font-size: 0.98rem;
             font-weight: 700;
             color: var(--text-main);
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.8rem;
+            gap: 0.7rem;
             text-align: left;
             transition: transform 0.1s ease, border-color 0.1s ease;
             position: relative;
@@ -228,14 +234,14 @@
         }
 
         .opt-letter {
-            width: 38px;
-            height: 38px;
-            border-radius: 0.625rem;
+            width: 34px;
+            height: 34px;
+            border-radius: 0.55rem;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: var(--font-title);
-            font-size: 1.05rem;
+            font-size: 0.95rem;
             color: #fff;
             flex-shrink: 0;
             box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
@@ -284,10 +290,10 @@
     </style>
 </head>
 
-<body class="m-0 min-h-screen px-4 py-6 flex flex-col items-center overflow-x-hidden transition-colors duration-300 border-t-4 border-[var(--accent)]">
+<body class="m-0 min-h-full px-3 py-2 sm:py-3 flex flex-col items-center overflow-x-hidden overflow-y-auto transition-colors duration-300 border-t-4 border-[var(--accent)]">
     <div class="w-full max-w-[850px] my-auto relative">
         <!-- HEADER / HUD -->
-        <header class="flex justify-between items-center mb-5 bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] px-4 py-3 sm:px-5">
+        <header class="flex justify-between items-center mb-3 bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[18px] px-3.5 py-2 sm:px-4">
             <button type="button"
                 class="brand-logo bg-transparent border-0 p-0 font-display text-2xl sm:text-[2rem] tracking-wide text-[var(--accent)] [text-shadow:3px_3px_0_var(--accent-dark)] flex items-center gap-2 cursor-pointer transition-transform duration-150 hover:scale-105 hover:-rotate-2"
                 id="logo-home" title="KWIZZ">
@@ -349,15 +355,15 @@
         </header>
 
         <!-- ÉCRAN 1 : SÉLECTION DE CATÉGORIE & DIFFICULTÉ -->
-        <main class="bg-[var(--card-surface)] border-[3px] border-b-[8px] border-[var(--card-border)] rounded-[28px] p-5 sm:p-7 relative w-full"
+        <main class="bg-[var(--card-surface)] border-[3px] border-b-[8px] border-[var(--card-border)] rounded-[24px] p-4 sm:p-5 relative w-full"
             id="menu-area">
-            <div class="text-center mb-6">
-                <h1 class="font-display text-2xl sm:text-4xl m-0 text-[var(--text-main)] tracking-wide"
+            <div class="text-center mb-3">
+                <h1 class="font-display text-2xl sm:text-3xl m-0 text-[var(--text-main)] tracking-wide"
                     data-i18n="menu_title">CHOISIS TON DÉFI</h1>
             </div>
 
             <!-- Sélecteur de difficulté -->
-            <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-6">
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-2.5 mb-3.5">
                 <button
                     class="diff-btn active bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] text-[var(--text-muted)] rounded-xl px-4 py-2 font-display text-sm sm:text-base cursor-pointer transition-all duration-150 inline-flex items-center gap-2"
                     data-time="15" data-diff="easy">
@@ -380,7 +386,7 @@
 
             <!-- QUIZ DU JOUR (point focal unique avec glow) -->
             <button type="button"
-                class="daily-card w-full text-left flex justify-between items-center gap-4 bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--accent)] rounded-[18px] px-4 py-3.5 mb-6 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"
+                class="daily-card w-full text-left flex justify-between items-center gap-3 bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--accent)] rounded-[16px] px-3.5 py-2.5 mb-3.5 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"
                 id="daily-card">
                 <div class="flex items-center gap-3.5">
                     <span class="text-3xl shrink-0" id="daily-icon">📅</span>
@@ -400,89 +406,89 @@
             </button>
 
             <!-- Grille des 8 univers -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                 <button type="button"
-                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] py-5 px-3 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
+                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[16px] py-3 px-2.5 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
                     data-cat="sport">
-                    <span class="text-4xl mb-2 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">⚽</span>
-                    <span class="font-display text-base sm:text-lg text-[var(--text-main)] block" data-i18n="cat_sport">SPORT</span>
+                    <span class="text-3xl mb-1 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">⚽</span>
+                    <span class="font-display text-sm sm:text-base text-[var(--text-main)] block" data-i18n="cat_sport">SPORT</span>
                 </button>
                 <button type="button"
-                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] py-5 px-3 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
+                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[16px] py-3 px-2.5 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
                     data-cat="cinema">
-                    <span class="text-4xl mb-2 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🎬</span>
-                    <span class="font-display text-base sm:text-lg text-[var(--text-main)] block" data-i18n="cat_cinema">CINÉMA</span>
+                    <span class="text-3xl mb-1 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🎬</span>
+                    <span class="font-display text-sm sm:text-base text-[var(--text-main)] block" data-i18n="cat_cinema">CINÉMA</span>
                 </button>
                 <button type="button"
-                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] py-5 px-3 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
+                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[16px] py-3 px-2.5 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
                     data-cat="tech">
-                    <span class="text-4xl mb-2 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">👾</span>
-                    <span class="font-display text-base sm:text-lg text-[var(--text-main)] block" data-i18n="cat_tech">DEV / TECH</span>
+                    <span class="text-3xl mb-1 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">👾</span>
+                    <span class="font-display text-sm sm:text-base text-[var(--text-main)] block" data-i18n="cat_tech">DEV / TECH</span>
                 </button>
                 <button type="button"
-                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] py-5 px-3 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
+                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[16px] py-3 px-2.5 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
                     data-cat="histoire">
-                    <span class="text-4xl mb-2 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🏰</span>
-                    <span class="font-display text-base sm:text-lg text-[var(--text-main)] block" data-i18n="cat_histoire">HISTOIRE</span>
+                    <span class="text-3xl mb-1 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🏰</span>
+                    <span class="font-display text-sm sm:text-base text-[var(--text-main)] block" data-i18n="cat_histoire">HISTOIRE</span>
                 </button>
                 <button type="button"
-                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] py-5 px-3 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
+                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[16px] py-3 px-2.5 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
                     data-cat="science">
-                    <span class="text-4xl mb-2 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🧪</span>
-                    <span class="font-display text-base sm:text-lg text-[var(--text-main)] block" data-i18n="cat_science">SCIENCES</span>
+                    <span class="text-3xl mb-1 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🧪</span>
+                    <span class="font-display text-sm sm:text-base text-[var(--text-main)] block" data-i18n="cat_science">SCIENCES</span>
                 </button>
                 <button type="button"
-                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] py-5 px-3 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
+                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[16px] py-3 px-2.5 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
                     data-cat="musique">
-                    <span class="text-4xl mb-2 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🎸</span>
-                    <span class="font-display text-base sm:text-lg text-[var(--text-main)] block" data-i18n="cat_musique">MUSIQUE</span>
+                    <span class="text-3xl mb-1 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🎸</span>
+                    <span class="font-display text-sm sm:text-base text-[var(--text-main)] block" data-i18n="cat_musique">MUSIQUE</span>
                 </button>
                 <button type="button"
-                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] py-5 px-3 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
+                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[16px] py-3 px-2.5 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
                     data-cat="culture">
-                    <span class="text-4xl mb-2 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">📚</span>
-                    <span class="font-display text-base sm:text-lg text-[var(--text-main)] block" data-i18n="cat_culture">CULTURE</span>
+                    <span class="text-3xl mb-1 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">📚</span>
+                    <span class="font-display text-sm sm:text-base text-[var(--text-main)] block" data-i18n="cat_culture">CULTURE</span>
                 </button>
                 <button type="button"
-                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] py-5 px-3 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
+                    class="cat-card group bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[16px] py-3 px-2.5 text-center cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:border-[var(--accent)] active:translate-y-0.5 active:border-b-[3px]"
                     data-cat="gastronomie">
-                    <span class="text-4xl mb-2 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🍕</span>
-                    <span class="font-display text-base sm:text-lg text-[var(--text-main)] block" data-i18n="cat_gastronomie">FOOD</span>
+                    <span class="text-3xl mb-1 block transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">🍕</span>
+                    <span class="font-display text-sm sm:text-base text-[var(--text-main)] block" data-i18n="cat_gastronomie">FOOD</span>
                 </button>
             </div>
 
             <!-- Badges débloqués -->
-            <div class="mt-6 pt-5 border-t-2 border-dashed border-[var(--card-border)] text-center">
-                <div class="font-display text-xs tracking-widest text-[var(--text-muted)] mb-2.5 uppercase"
+            <div class="mt-3.5 pt-3 border-t-2 border-dashed border-[var(--card-border)] text-center">
+                <div class="font-display text-xs tracking-widest text-[var(--text-muted)] mb-1.5 uppercase"
                     data-i18n="menu_badges">MES BADGES</div>
-                <div class="flex justify-center gap-2 flex-wrap min-h-9" id="badge-strip"></div>
+                <div class="flex justify-center gap-2 flex-wrap min-h-8" id="badge-strip"></div>
             </div>
         </main>
 
         <!-- ÉCRAN 2 : ARÈNE DE JEU ACTIVE -->
-        <section class="bg-[var(--card-surface)] border-[3px] border-b-[8px] border-[var(--card-border)] rounded-[28px] p-5 sm:p-7 relative w-full"
+        <section class="bg-[var(--card-surface)] border-[3px] border-b-[8px] border-[var(--card-border)] rounded-[24px] p-4 sm:p-5 relative w-full"
             id="game-area" style="display: none;">
             <!-- HUD En direct -->
-            <div class="flex justify-between items-center mb-6 gap-2.5 sm:gap-3 flex-wrap">
-                <div class="bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-3.5 py-1.5 flex items-center gap-2 font-display text-sm sm:text-base"
+            <div class="flex justify-between items-center mb-4 gap-2 flex-wrap">
+                <div class="bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-2.5 py-1 flex items-center gap-1.5 font-display text-xs sm:text-sm"
                     id="cat-pill">
                     <span id="cat-pill-icon">⚽</span>
                     <span id="cat-pill-name">SPORT</span>
                 </div>
 
-                <div class="bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-lg"
+                <div class="bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-2.5 py-1 flex items-center gap-1 text-base"
                     id="lives-display">
                     <span id="heart-1" class="transition-transform duration-200">❤️</span>
                     <span id="heart-2" class="transition-transform duration-200">❤️</span>
                     <span id="heart-3" class="transition-transform duration-200">❤️</span>
                 </div>
 
-                <div class="grow max-w-[280px] bg-[var(--hud-bg)] border-2 border-[var(--card-border)] rounded-xl p-1 relative shadow-inner">
-                    <div class="timer-bar h-3.5 bg-gradient-to-r from-[#2ed573] to-[#ffa502] rounded-lg w-full transition-[width] duration-100 ease-linear"
+                <div class="grow min-w-[70px] max-w-[210px] bg-[var(--hud-bg)] border-2 border-[var(--card-border)] rounded-xl p-1 relative shadow-inner">
+                    <div class="timer-bar h-3 bg-gradient-to-r from-[#2ed573] to-[#ffa502] rounded-lg w-full transition-[width] duration-100 ease-linear"
                         id="timer-bar"></div>
                 </div>
 
-                <div class="bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-3.5 py-1.5 flex items-center gap-1.5 font-display text-sm sm:text-base">
+                <div class="bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-2.5 py-1 flex items-center gap-1.5 font-display text-xs sm:text-sm">
                     <svg class="w-4 h-4 text-[#ffd32a] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z" />
                     </svg>
@@ -490,7 +496,7 @@
                 </div>
 
                 <button
-                    class="joker-btn bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-3.5 py-1.5 flex items-center gap-1.5 font-display text-sm sm:text-base text-[var(--text-main)] cursor-pointer transition-all duration-150 hover:border-[var(--accent)]"
+                    class="joker-btn bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-2.5 py-1 flex items-center gap-1 font-display text-xs sm:text-sm text-[var(--text-main)] cursor-pointer transition-all duration-150 hover:border-[var(--accent)]"
                     id="joker-btn" data-i18n-title="joker_title">
                     <svg class="w-4 h-4 text-[#ffd32a] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -500,53 +506,53 @@
                 </button>
 
                 <button
-                    class="cursor-pointer font-display text-[var(--text-muted)] bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all duration-150 hover:text-[#ef4444] hover:border-[#ef4444] hover:bg-[#ef4444]/10 active:translate-y-0.5 active:border-b-2"
+                    class="cursor-pointer font-display text-[var(--text-muted)] bg-[var(--hud-bg)] border-2 border-b-4 border-[var(--card-border)] rounded-xl px-2.5 py-1 text-xs inline-flex items-center gap-1 transition-all duration-150 hover:text-[#ef4444] hover:border-[#ef4444] hover:bg-[#ef4444]/10 active:translate-y-0.5 active:border-b-2"
                     id="forfeit-btn" data-i18n-title="forfeit_title">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
                         <line x1="4" y1="22" x2="4" y2="15" />
                     </svg>
-                    <span class="hidden sm:inline" data-i18n="forfeit">ABANDONNER</span>
+                    <span class="hidden md:inline" data-i18n="forfeit">ABANDONNER</span>
                 </button>
 
-                <div class="bg-[#ff4757] text-white px-3 py-1 rounded-full text-xs sm:text-sm font-display border-2 border-white shadow-[0_3px_0_rgba(0,0,0,0.3)]"
+                <div class="bg-[#ff4757] text-white px-2.5 py-0.5 rounded-full text-xs font-display border-2 border-white shadow-[0_3px_0_rgba(0,0,0,0.3)]"
                     id="combo-badge" style="display: none;">COMBO x2</div>
             </div>
 
             <!-- Question Card -->
-            <div class="bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-[20px] px-5 py-6 mb-5 text-center relative">
+            <div class="bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-[18px] px-4 py-4 mb-3.5 text-center relative">
                 <span
-                    class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[var(--accent)] text-white px-3.5 py-0.5 rounded-xl font-display text-xs border-2 border-black whitespace-nowrap"
+                    class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[var(--accent)] text-white px-3 py-0.5 rounded-xl font-display text-xs border-2 border-black whitespace-nowrap"
                     id="q-counter">QUESTION 1 / 5</span>
-                <h2 class="text-lg sm:text-xl font-bold leading-snug m-0 text-[var(--text-main)]"
+                <h2 class="text-base sm:text-lg font-bold leading-snug m-0 text-[var(--text-main)]"
                     id="question-title" data-i18n="loading">Chargement de la question...</h2>
             </div>
 
             <!-- Grille des 4 Réponses 3D -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 w-full" id="options-container">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 w-full" id="options-container">
                 <!-- Généré dynamiquement en JS -->
             </div>
         </section>
 
         <!-- ÉCRAN 3 : SCORE & RÉSULTAT DU MATCH -->
-        <section class="bg-[var(--card-surface)] border-[3px] border-b-[8px] border-[var(--card-border)] rounded-[28px] p-5 sm:p-8 relative w-full text-center"
+        <section class="bg-[var(--card-surface)] border-[3px] border-b-[8px] border-[var(--card-border)] rounded-[24px] p-4 sm:p-6 relative w-full text-center"
             id="result-area" style="display: none;">
-            <span class="text-6xl block mb-2" id="rank-badge">👑</span>
-            <div class="inline-block bg-[var(--hud-bg)] border-2 border-[var(--card-border)] text-[var(--text-muted)] px-3.5 py-1 rounded-full font-display text-xs tracking-wider mb-2"
+            <span class="text-5xl block mb-1" id="rank-badge">👑</span>
+            <div class="inline-block bg-[var(--hud-bg)] border-2 border-[var(--card-border)] text-[var(--text-muted)] px-3 py-0.5 rounded-full font-display text-xs tracking-wider mb-1.5"
                 id="category-badge-end">RÉSULTAT DU COMBAT</div>
             <h2 class="font-display text-2xl sm:text-3xl m-0 text-[var(--text-main)]" id="rank-title">LÉGENDAIRE !</h2>
 
-            <div class="inline-block bg-[var(--hud-bg)] border-[3px] border-b-[6px] border-[var(--card-border)] rounded-3xl px-8 py-4 my-5">
-                <div class="font-display text-5xl text-[var(--accent)] [text-shadow:2px_2px_0_var(--accent-dark)] m-0"
+            <div class="inline-block bg-[var(--hud-bg)] border-[3px] border-b-[5px] border-[var(--card-border)] rounded-2xl px-6 py-3 my-3">
+                <div class="font-display text-4xl sm:text-5xl text-[var(--accent)] [text-shadow:2px_2px_0_var(--accent-dark)] m-0"
                     id="final-score">0</div>
-                <div class="font-display text-sm sm:text-base text-[#ffa502] mt-1.5" id="score-details">5/5 Bonnes réponses</div>
+                <div class="font-display text-sm text-[#ffa502] mt-1" id="score-details">5/5 Bonnes réponses</div>
             </div>
 
-            <div class="hidden font-bold text-sm text-[#ffd32a] mt-2 [text-shadow:1px_1px_0_#000]" id="badges-end"></div>
+            <div class="hidden font-bold text-sm text-[#ffd32a] mt-1.5 [text-shadow:1px_1px_0_#000]" id="badges-end"></div>
 
             <!-- Actions principales -->
-            <div class="mt-5 flex justify-center gap-3.5 flex-wrap">
+            <div class="mt-3.5 flex justify-center gap-3 flex-wrap">
                 <button
                     class="bg-[var(--accent)] text-white font-display text-lg tracking-wide border-[3px] border-black border-b-[7px] border-b-[var(--accent-dark)] rounded-2xl px-7 py-3 cursor-pointer transition-all duration-100 inline-flex items-center justify-center gap-2 uppercase hover:-translate-y-0.5 hover:brightness-110 active:translate-y-1 active:border-b-[3px]"
                     id="restart-btn">
