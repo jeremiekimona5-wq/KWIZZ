@@ -4,13 +4,44 @@
  * Audio Rétro WebAudio + GSAP + Vies + Streak Combos
  */
 
+// 💾 STOCKAGE SÉCURISÉ (compatible iframe itch.io / navigation privée)
+const safeStorage = (() => {
+    const memory = new Map();
+    return {
+        getItem(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (e) {
+                return memory.has(key) ? memory.get(key) : null;
+            }
+        },
+        setItem(key, value) {
+            memory.set(key, String(value));
+            try {
+                window.localStorage.setItem(key, String(value));
+            } catch (e) {}
+        }
+    };
+})();
+
 // 🔊 SYNTHÉTISEUR ARCADE 8-BIT (Web Audio API)
 class ArcadeSound {
     constructor() {
         this.ctx = null;
+        this.activeNodes = [];
+        this.muted = safeStorage.getItem('kwizz_muted') === 'true';
+    }
+
+    setMuted(muted) {
+        this.muted = Boolean(muted);
+        safeStorage.setItem('kwizz_muted', this.muted ? 'true' : 'false');
+        if (this.muted) {
+            this.stopAll();
+        }
     }
 
     init() {
+        if (this.muted) return false;
         if (!this.ctx) {
             this.ctx = new (window.AudioContext || window.webkitAudioContext)();
             // Master gain + compresseur : effets plus forts sans saturation
@@ -23,11 +54,50 @@ class ArcadeSound {
         if (this.ctx.state === 'suspended') {
             this.ctx.resume();
         }
+        return true;
+    }
+
+    track(node) {
+        this.activeNodes.push(node);
+        node.onended = () => {
+            const idx = this.activeNodes.indexOf(node);
+            if (idx > -1) this.activeNodes.splice(idx, 1);
+        };
+        return node;
+    }
+
+    stopAll() {
+        if (!this.activeNodes) return;
+        this.activeNodes.forEach(node => {
+            try { node.stop(); } catch (e) {}
+            try { node.disconnect(); } catch (e) {}
+        });
+        this.activeNodes = [];
+    }
+
+    scheduleNote(freq, startTime, duration, type = 'triangle', maxGain = 0.35) {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.linearRampToValueAtTime(maxGain, startTime + 0.02);
+        gain.gain.setValueAtTime(maxGain, startTime + Math.max(0.02, duration - 0.04));
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(this.master);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+        this.track(osc);
     }
 
     // Son de succès : arpège ascendant 8-bit joyeux
     playSuccess(combo = 1) {
-        this.init();
+        if (!this.init()) return;
         const baseFreq = Math.min(520 + (combo * 60), 1100);
         const now = this.ctx.currentTime;
 
@@ -55,11 +125,13 @@ class ArcadeSound {
         osc2.start(now + 0.16);
         osc1.stop(now + 0.38);
         osc2.stop(now + 0.38);
+        this.track(osc1);
+        this.track(osc2);
     }
 
     // Son d'erreur : Buzzer rétro moqueur avec distorsion descendante
     playError() {
-        this.init();
+        if (!this.init()) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -76,11 +148,12 @@ class ArcadeSound {
 
         osc.start(now);
         osc.stop(now + 0.4);
+        this.track(osc);
     }
 
     // Clic tactile
     playClick() {
-        this.init();
+        if (!this.init()) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -97,11 +170,12 @@ class ArcadeSound {
 
         osc.start(now);
         osc.stop(now + 0.05);
+        this.track(osc);
     }
 
     // Tic-tac d'urgence chrono
     playTick() {
-        this.init();
+        if (!this.init()) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -117,24 +191,100 @@ class ArcadeSound {
 
         osc.start(now);
         osc.stop(now + 0.06);
+        this.track(osc);
     }
 
-    // Fanfare de Victoire
+    // 👑 MUSIQUE DE VICTOIRE : fanfare entraînante 8-bit
+    playVictoryMusic() {
+        if (!this.init()) return;
+        this.stopAll();
+        const now = this.ctx.currentTime + 0.05;
+
+        const melody = [
+            { f: 523.25, t: 0.00, d: 0.12 }, // C5
+            { f: 523.25, t: 0.14, d: 0.12 }, // C5
+            { f: 523.25, t: 0.28, d: 0.12 }, // C5
+            { f: 523.25, t: 0.42, d: 0.26 }, // C5 tenu
+            { f: 415.30, t: 0.70, d: 0.20 }, // G#4
+            { f: 466.16, t: 0.92, d: 0.20 }, // A#4
+            { f: 523.25, t: 1.14, d: 0.22 }, // C5
+            { f: 466.16, t: 1.38, d: 0.14 }, // A#4
+            { f: 523.25, t: 1.54, d: 0.65 }  // C5 final victorieux
+        ];
+
+        melody.forEach(n => {
+            this.scheduleNote(n.f, now + n.t, n.d, 'triangle', 0.4);
+            this.scheduleNote(n.f * 1.5, now + n.t, n.d, 'sine', 0.18);
+            this.scheduleNote(n.f / 2, now + n.t, n.d, 'square', 0.12);
+        });
+    }
+
+    // Rétro-compatibilité
     playVictory() {
-        this.init();
-        const notes = [440, 554, 659, 880];
-        notes.forEach((freq, i) => {
-            const now = this.ctx.currentTime + (i * 0.12);
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.5, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-            osc.connect(gain);
-            gain.connect(this.master);
-            osc.start(now);
-            osc.stop(now + 0.35);
+        this.playVictoryMusic();
+    }
+
+    // 💀 MUSIQUE DE DÉFAITE : mélodie mélancolique rétro Game Over
+    playDefeatMusic() {
+        if (!this.init()) return;
+        this.stopAll();
+        const now = this.ctx.currentTime + 0.05;
+
+        const notes = [
+            { f: 293.66, t: 0.00, d: 0.22, wave: 'sawtooth' }, // D4
+            { f: 277.18, t: 0.24, d: 0.22, wave: 'sawtooth' }, // C#4
+            { f: 261.63, t: 0.48, d: 0.24, wave: 'sawtooth' }, // C4
+            { f: 246.94, t: 0.74, d: 0.45, wave: 'triangle' }, // B3
+            // Chute finale sombre
+            { f: 196.00, t: 1.25, d: 0.24, wave: 'sawtooth' }, // G3
+            { f: 185.00, t: 1.51, d: 0.24, wave: 'sawtooth' }, // F#3
+            { f: 174.61, t: 1.77, d: 0.26, wave: 'sawtooth' }, // F3
+            { f: 130.81, t: 2.05, d: 0.75, wave: 'triangle' }  // C3 profond
+        ];
+
+        notes.forEach(n => {
+            this.scheduleNote(n.f, now + n.t, n.d, n.wave, 0.35);
+            if (n.t >= 1.25) {
+                this.scheduleNote(n.f / 2, now + n.t, n.d, 'sine', 0.22);
+            }
+        });
+    }
+
+    // 🔥 MUSIQUE NOUVEAU RECORD : fanfare royale éclatante avec arpège ascendant
+    playRecordMusic() {
+        if (!this.init()) return;
+        this.stopAll();
+        const now = this.ctx.currentTime + 0.05;
+
+        // Arpège ascendant rapide (montée d'énergie)
+        const arpeggio = [
+            { f: 261.63, t: 0.00 }, // C4
+            { f: 329.63, t: 0.07 }, // E4
+            { f: 392.00, t: 0.14 }, // G4
+            { f: 523.25, t: 0.21 }, // C5
+            { f: 659.25, t: 0.28 }, // E5
+            { f: 783.99, t: 0.35 }, // G5
+            { f: 1046.50, t: 0.42 } // C6
+        ];
+        arpeggio.forEach(n => {
+            this.scheduleNote(n.f, now + n.t, 0.14, 'triangle', 0.38);
+            this.scheduleNote(n.f * 2, now + n.t, 0.10, 'sine', 0.22);
+        });
+
+        // Fanfare d'accords majeurs triomphants
+        const chords = [
+            { fs: [523.25, 659.25, 783.99], t: 0.60, d: 0.18 },
+            { fs: [587.33, 698.46, 880.00], t: 0.80, d: 0.18 },
+            { fs: [659.25, 783.99, 987.77], t: 1.00, d: 0.18 },
+            { fs: [783.99, 987.77, 1174.66], t: 1.22, d: 0.24 },
+            { fs: [1046.50, 1318.51, 1567.98], t: 1.50, d: 0.85 }
+        ];
+
+        chords.forEach(c => {
+            c.fs.forEach(freq => {
+                this.scheduleNote(freq, now + c.t, c.d, 'triangle', 0.28);
+                this.scheduleNote(freq / 2, now + c.t, c.d, 'square', 0.10);
+            });
         });
     }
 }
@@ -153,12 +303,12 @@ if (typeof gsap === 'undefined') {
 // 🌍 SYSTÈME DE LANGUES (FR / EN) — paramètre sauvegardé en localStorage
 const I18N = {
     fr: {
-        doc_title: '⚡ KWIZZ — Arcade Battle ⚡',
+        doc_title: 'KWIZZ — Arcade Battle',
         menu_badge: 'ARCADE MODE',
         menu_title: 'CHOISIS TON DÉFI',
-        diff_easy: '🟢 FACILE (15s)',
-        diff_medium: '🟡 MOYEN (10s)',
-        diff_hard: '🔴 HARDCORE (6s)',
+        diff_easy: 'FACILE (15s)',
+        diff_medium: 'MOYEN (10s)',
+        diff_hard: 'HARDCORE (6s)',
         cat_sport: 'SPORT',
         cat_cinema: 'CINÉMA',
         cat_tech: 'DEV / TECH',
@@ -168,6 +318,7 @@ const I18N = {
         cat_culture: 'CULTURE',
         cat_gastronomie: 'FOOD',
         hud_high_title: 'Meilleur score enregistré',
+        sound_title: 'Activer ou couper le son',
         mode_title: 'Changer le mode clair / sombre',
         lang_title: 'Changer de langue / Switch language',
         loading: 'Chargement de la question...',
@@ -178,38 +329,46 @@ const I18N = {
         rank_s: 'S-RANG : LÉGENDAIRE !',
         rank_a: 'A-RANG : CHAMPION !',
         rank_b: 'B-RANG : APPRENTI !',
+        rank_record: 'RECORD BATTU ! 👑',
+        new_record_tag: 'NOUVEAU RECORD',
         score_details: (c, total, hi) => `${c} / ${total} Bonnes réponses • High Score: ${hi} PTS`,
         result_badge: (icon, cat) => `${icon} ${cat}`,
-        restart: '🔄 REJOUER',
-        menu: '🏠 MENU',
-        share_title: '🔥 DÉFIE TES AMIS !',
-        share_wa: '💬 WhatsApp',
-        share_x: '𝕏 Partager',
-        share_tg: '✈️ Telegram',
-        share_fb: '📘 Facebook',
-        share_copy: '📋 Copier Score',
-        share_more: '📲 Plus',
-        toast_copy: 'Score copié dans le presse-papier ! 🎯',
-        toast_share_err: 'Partage impossible sur cet appareil 😕',
-        daily_title: '⚡ QUIZ DU JOUR',
+        restart: 'REJOUER',
+        menu: 'MENU',
+        forfeit: 'ABANDONNER',
+        forfeit_title: 'Abandonner la partie en cours',
+        forfeit_modal_title: 'ABANDONNER LA PARTIE ?',
+        forfeit_cancel: 'CONTINUER',
+        forfeit_confirm: 'ABANDONNER',
+        confirm_abandon: 'Es-tu sûr de vouloir abandonner la partie en cours ?',
+        share_title: 'DÉFIE TES AMIS',
+        share_wa: 'WhatsApp',
+        share_x: 'Partager',
+        share_tg: 'Telegram',
+        share_fb: 'Facebook',
+        share_copy: 'Copier Score',
+        share_more: 'Plus',
+        toast_copy: 'Score copié dans le presse-papier !',
+        toast_share_err: 'Partage impossible sur cet appareil',
+        daily_title: 'QUIZ DU JOUR',
         daily_sub: 'Même défi pour tous • 10s / question',
-        daily_cta: 'JOUER ➜',
+        daily_cta: 'JOUER',
         daily_todo: 'Pas encore joué aujourd\'hui',
-        daily_done: (score, correct) => `✅ Déjà joué : ${score} pts (${correct}/11)`,
+        daily_done: (score, correct) => `Déjà joué : ${score} pts (${correct}/11)`,
         joker_title: 'Joker 50/50 — élimine 2 mauvaises réponses (1 par partie)',
-        menu_badges: '🎖️ MES BADGES',
+        menu_badges: 'MES BADGES',
         badges_empty: 'Joue pour débloquer tes badges !',
         badges_unlocked: '🎖️ Nouveaux badges débloqués :',
         diff_label: { easy: 'FACILE', medium: 'MOYEN', hard: 'HARDCORE' },
         share_text: (score, c, total, cat, diff) => `⚡ J'ai marqué ${score} pts sur KWIZZ — ${c}/${total} en ${cat} (${diff}) ! Peux-tu battre mon score ? 🎮`
     },
     en: {
-        doc_title: '⚡ KWIZZ — Arcade Battle ⚡',
+        doc_title: 'KWIZZ — Arcade Battle',
         menu_badge: 'ARCADE MODE',
         menu_title: 'CHOOSE YOUR CHALLENGE',
-        diff_easy: '🟢 EASY (15s)',
-        diff_medium: '🟡 MEDIUM (10s)',
-        diff_hard: '🔴 HARDCORE (6s)',
+        diff_easy: 'EASY (15s)',
+        diff_medium: 'MEDIUM (10s)',
+        diff_hard: 'HARDCORE (6s)',
         cat_sport: 'SPORT',
         cat_cinema: 'CINEMA',
         cat_tech: 'DEV / TECH',
@@ -219,6 +378,7 @@ const I18N = {
         cat_culture: 'CULTURE',
         cat_gastronomie: 'FOOD',
         hud_high_title: 'Best recorded score',
+        sound_title: 'Toggle sound on or off',
         mode_title: 'Toggle light / dark mode',
         lang_title: 'Switch language / Changer de langue',
         loading: 'Loading question...',
@@ -229,26 +389,34 @@ const I18N = {
         rank_s: 'S-RANK: LEGENDARY!',
         rank_a: 'A-RANK: CHAMPION!',
         rank_b: 'B-RANK: APPRENTICE!',
+        rank_record: 'RECORD BROKEN! 👑',
+        new_record_tag: 'NEW RECORD',
         score_details: (c, total, hi) => `${c} / ${total} Correct answers • High Score: ${hi} PTS`,
         result_badge: (icon, cat) => `${icon} ${cat}`,
-        restart: '🔄 REPLAY',
-        menu: '🏠 MENU',
-        share_title: '🔥 CHALLENGE YOUR FRIENDS!',
-        share_wa: '💬 WhatsApp',
-        share_x: '𝕏 Share',
-        share_tg: '✈️ Telegram',
-        share_fb: '📘 Facebook',
-        share_copy: '📋 Copy Score',
-        share_more: '📲 More',
-        toast_copy: 'Score copied to clipboard! 🎯',
-        toast_share_err: 'Sharing not available on this device 😕',
-        daily_title: '⚡ DAILY QUIZ',
+        restart: 'REPLAY',
+        menu: 'MENU',
+        forfeit: 'FORFEIT',
+        forfeit_title: 'Abandon current battle',
+        forfeit_modal_title: 'FORFEIT THIS MATCH?',
+        forfeit_cancel: 'KEEP PLAYING',
+        forfeit_confirm: 'FORFEIT',
+        confirm_abandon: 'Are you sure you want to forfeit this game?',
+        share_title: 'CHALLENGE YOUR FRIENDS',
+        share_wa: 'WhatsApp',
+        share_x: 'Share',
+        share_tg: 'Telegram',
+        share_fb: 'Facebook',
+        share_copy: 'Copy Score',
+        share_more: 'More',
+        toast_copy: 'Score copied to clipboard!',
+        toast_share_err: 'Sharing not available on this device',
+        daily_title: 'DAILY QUIZ',
         daily_sub: 'Same challenge for everyone • 10s / question',
-        daily_cta: 'PLAY ➜',
+        daily_cta: 'PLAY',
         daily_todo: 'Not played yet today',
-        daily_done: (score, correct) => `✅ Already played: ${score} pts (${correct}/11)`,
+        daily_done: (score, correct) => `Already played: ${score} pts (${correct}/11)`,
         joker_title: '50/50 Joker — removes 2 wrong answers (1 per game)',
-        menu_badges: '🎖️ MY BADGES',
+        menu_badges: 'MY BADGES',
         badges_empty: 'Play to unlock badges!',
         badges_unlocked: '🎖️ New badges unlocked:',
         diff_label: { easy: 'EASY', medium: 'MEDIUM', hard: 'HARDCORE' },
@@ -312,12 +480,17 @@ function getTodayKey() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function getQuestionsDB() {
+    return (lang === 'en' && typeof QUESTIONS_DB_EN !== 'undefined') ? QUESTIONS_DB_EN : QUESTIONS_DB;
+}
+
 // 📅 Tirage du jour : thème imposé + 11 questions (4 faciles / 4 moyennes / 3 difficiles)
 function selectDailyQuestions(dateKey) {
+    const db = getQuestionsDB();
     const rng = mulberry32(seedFromString('kwizz-' + dateKey));
-    const categories = Object.keys(QUESTIONS_DB);
+    const categories = Object.keys(db);
     const category = categories[Math.floor(rng() * categories.length)];
-    const catData = QUESTIONS_DB[category];
+    const catData = db[category];
 
     const pools = {
         easy: seededShuffle(catData.easy || [], rng),
@@ -359,7 +532,7 @@ function selectDailyQuestions(dateKey) {
 
 function getDailyStatus() {
     try {
-        return JSON.parse(localStorage.getItem('kwizz_daily_' + getTodayKey()) || 'null');
+        return JSON.parse(safeStorage.getItem('kwizz_daily_' + getTodayKey()) || 'null');
     } catch (e) { return null; }
 }
 
@@ -376,16 +549,16 @@ const BADGES = [
 ];
 
 function loadBadges() {
-    try { return JSON.parse(localStorage.getItem('kwizz_badges') || '{}'); }
+    try { return JSON.parse(safeStorage.getItem('kwizz_badges') || '{}'); }
     catch (e) { return {}; }
 }
 
 function saveBadges(b) {
-    localStorage.setItem('kwizz_badges', JSON.stringify(b));
+    safeStorage.setItem('kwizz_badges', JSON.stringify(b));
 }
 
 function getPlayedThemes() {
-    try { return JSON.parse(localStorage.getItem('kwizz_played_themes') || '[]'); }
+    try { return JSON.parse(safeStorage.getItem('kwizz_played_themes') || '[]'); }
     catch (e) { return []; }
 }
 
@@ -412,7 +585,7 @@ function renderBadgeStrip() {
         : `<span class="badge-chip empty" title="${t('badges_empty')}">🎖️</span>`;
 }
 
-let lang = localStorage.getItem('kwizz_lang') || 'fr';
+let lang = safeStorage.getItem('kwizz_lang') || 'fr';
 
 // Traduction : t('clé') ou t('clé', args...) pour les chaînes dynamiques
 function t(key, ...args) {
@@ -432,8 +605,8 @@ function applyI18n() {
     });
     document.documentElement.lang = lang;
     document.title = t('doc_title');
-    const langBtn = document.getElementById('toggle-lang');
-    if (langBtn) langBtn.textContent = lang === 'fr' ? '🌐 FR' : '🌐 EN';
+    const langLabel = document.getElementById('lang-label');
+    if (langLabel) langLabel.textContent = lang === 'fr' ? 'FR' : 'EN';
 }
 
 // 🔔 Notification toast
@@ -456,13 +629,14 @@ let gameState = {
     streak: 0,
     timer: null,
     timeLeft: 15,
+    remainingMs: 15000,
     isAnswered: false,
     daily: false,
     dailyDate: null,
     maxStreak: 0,
     jokers: 1,
     jokerUsed: false,
-    highScore: parseInt(localStorage.getItem('kwizz_high_score') || '0', 10)
+    highScore: parseInt(safeStorage.getItem('kwizz_high_score') || '0', 10)
 };
 
 // ⏳ Délai de transition entre les questions (verrou de double-réponse)
@@ -472,6 +646,9 @@ const NEXT_DELAY = 850;
 const dom = {
     html: document.documentElement,
     globalHighScore: document.getElementById('global-high-score'),
+    soundToggle: document.getElementById('toggle-sound'),
+    soundIconOn: document.getElementById('sound-icon-on'),
+    soundIconOff: document.getElementById('sound-icon-off'),
     modeToggle: document.getElementById('toggle-mode'),
     langToggle: document.getElementById('toggle-lang'),
     logoHome: document.getElementById('logo-home'),
@@ -498,6 +675,10 @@ const dom = {
     badgeStrip: document.getElementById('badge-strip'),
     jokerBtn: document.getElementById('joker-btn'),
     jokerCount: document.getElementById('joker-count'),
+    forfeitBtn: document.getElementById('forfeit-btn'),
+    forfeitModal: document.getElementById('forfeit-modal'),
+    forfeitCancel: document.getElementById('forfeit-cancel'),
+    forfeitConfirm: document.getElementById('forfeit-confirm'),
     lives: [
         document.getElementById('heart-1'),
         document.getElementById('heart-2'),
@@ -533,19 +714,40 @@ updateDailyCard();
 renderBadgeStrip();
 updateJokerBtn();
 
-// 🌓 DARK / LIGHT MODE SWITCHER
+function updateSoundUI() {
+    if (!dom.soundToggle) return;
+    dom.soundToggle.setAttribute('aria-pressed', sound.muted ? 'true' : 'false');
+    if (dom.soundIconOn) dom.soundIconOn.classList.toggle('hidden', sound.muted);
+    if (dom.soundIconOff) dom.soundIconOff.classList.toggle('hidden', !sound.muted);
+}
+updateSoundUI();
+
+// 🔊 MUTE / UNMUTE AUDIO
+dom.soundToggle.addEventListener('click', () => {
+    sound.setMuted(!sound.muted);
+    updateSoundUI();
+    if (!sound.muted) sound.playClick();
+});
+
+// 🌓 DARK / LIGHT MODE SWITCHER (persistance safeStorage)
+const savedMode = safeStorage.getItem('kwizz_mode');
+if (savedMode === 'light' || savedMode === 'dark') {
+    dom.html.setAttribute('data-mode', savedMode);
+}
+
 dom.modeToggle.addEventListener('click', () => {
     sound.playClick();
     const currentMode = dom.html.getAttribute('data-mode');
     const newMode = currentMode === 'dark' ? 'light' : 'dark';
     dom.html.setAttribute('data-mode', newMode);
+    safeStorage.setItem('kwizz_mode', newMode);
 });
 
 // 🌐 PARAMÈTRE : CHANGEMENT DE LANGUE (FR / EN)
 dom.langToggle.addEventListener('click', () => {
     sound.playClick();
     lang = lang === 'fr' ? 'en' : 'fr';
-    localStorage.setItem('kwizz_lang', lang);
+    safeStorage.setItem('kwizz_lang', lang);
     applyI18n();
 });
 
@@ -582,6 +784,89 @@ dom.jokerBtn.addEventListener('click', () => {
     });
 });
 
+// 🏳️ ABANDONNER EN PLEINE PARTIE (modale accessible sans confirm natif)
+function openForfeitModal() {
+    if (gameState.isAnswered || !dom.forfeitModal) return;
+    pauseTimer();
+    dom.forfeitModal.classList.remove('hidden');
+    dom.forfeitModal.classList.add('flex');
+    if (dom.forfeitCancel) dom.forfeitCancel.focus();
+}
+
+function closeForfeitModal(resume = true) {
+    if (!dom.forfeitModal) return;
+    dom.forfeitModal.classList.add('hidden');
+    dom.forfeitModal.classList.remove('flex');
+    if (resume && !gameState.isAnswered) {
+        resumeTimer();
+    }
+    if (dom.forfeitBtn) dom.forfeitBtn.focus();
+}
+
+dom.forfeitBtn.addEventListener('click', () => {
+    if (gameState.isAnswered) return;
+    sound.playClick();
+    openForfeitModal();
+});
+
+dom.forfeitCancel.addEventListener('click', () => {
+    sound.playClick();
+    closeForfeitModal(true);
+});
+
+dom.forfeitConfirm.addEventListener('click', () => {
+    sound.playClick();
+    closeForfeitModal(false);
+    clearInterval(gameState.timer);
+    gameState.lives = 0;
+    endBattle();
+});
+
+dom.forfeitModal.addEventListener('click', (e) => {
+    if (e.target === dom.forfeitModal) {
+        closeForfeitModal(true);
+    }
+});
+
+// ⌨️ RACCOURCIS CLAVIER EN JEU (1-4 / A-D pour répondre, J pour Joker, Échap pour abandon/fermer)
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const modalOpen = dom.forfeitModal && !dom.forfeitModal.classList.contains('hidden');
+
+    if (e.key === 'Escape') {
+        if (modalOpen) {
+            e.preventDefault();
+            closeForfeitModal(true);
+            return;
+        }
+        if (dom.gameArea.style.display !== 'none' && !gameState.isAnswered) {
+            e.preventDefault();
+            openForfeitModal();
+        }
+        return;
+    }
+
+    if (modalOpen) return;
+
+    if (dom.gameArea.style.display !== 'none' && !gameState.isAnswered) {
+        const key = e.key.toLowerCase();
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+        if (key in keyMap) {
+            const buttons = dom.optionsContainer.querySelectorAll('.opt-btn');
+            const targetBtn = buttons[keyMap[key]];
+            if (targetBtn && !targetBtn.disabled && !targetBtn.classList.contains('eliminated')) {
+                e.preventDefault();
+                targetBtn.click();
+            }
+        } else if (key === 'j') {
+            if (gameState.jokers > 0) {
+                e.preventDefault();
+                dom.jokerBtn.click();
+            }
+        }
+    }
+});
+
 // Logo retour au menu
 dom.logoHome.addEventListener('click', () => {
     sound.playClick();
@@ -601,7 +886,7 @@ dom.diffButtons.forEach(btn => {
 
 // 🎯 SÉLECTION DES 11 QUESTIONS SELON LA DIFFICULTÉ (sans doublons, avec repli)
 function select11Questions(category, difficulty) {
-    const catData = QUESTIONS_DB[category];
+    const catData = getQuestionsDB()[category];
     if (!catData) return [];
 
     const pools = {
@@ -672,6 +957,7 @@ dom.catCards.forEach(card => {
 
 // 🚀 DÉMARRAGE DU JEU (11 QUESTIONS — ou le défi du jour)
 function startBattle(dailyQuestions = null) {
+    sound.stopAll();
     dom.menuArea.style.display = 'none';
     dom.resultArea.style.display = 'none';
     dom.gameArea.style.display = 'block';
@@ -715,7 +1001,7 @@ function startBattle(dailyQuestions = null) {
 
     gsap.fromTo(dom.gameArea, 
         { scale: 0.9, opacity: 0 }, 
-        { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.4)", clearProps: "all" }
+        { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.4)", clearProps: "transform,opacity" }
     );
 
     loadNextQuestion();
@@ -741,8 +1027,10 @@ function loadNextQuestion() {
 
     shuffledOptions.forEach((opt, idx) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'opt-btn';
         btn.dataset.text = opt;
+        btn.setAttribute('aria-label', `${letters[idx]}: ${opt}`);
         btn.innerHTML = `
             <span class="opt-letter">${letters[idx]}</span>
             <span>${opt}</span>
@@ -773,13 +1061,26 @@ function startQuestionTimer() {
     dom.timerBar.style.width = '100%';
 
     const totalSeconds = gameState.difficultyTime;
+    gameState.remainingMs = totalSeconds * 1000;
+
+    clearInterval(gameState.timer);
+    resumeTimer();
+}
+
+function pauseTimer() {
+    clearInterval(gameState.timer);
+    gameState.timer = null;
+}
+
+function resumeTimer() {
+    if (gameState.isAnswered || gameState.timer || gameState.remainingMs <= 0) return;
+    const totalSeconds = gameState.difficultyTime;
     const intervalMs = 100;
-    let remainingMs = totalSeconds * 1000;
 
     gameState.timer = setInterval(() => {
-        remainingMs -= intervalMs;
-        gameState.timeLeft = Math.max(0, remainingMs / 1000);
-        const percent = Math.max(0, (remainingMs / (totalSeconds * 1000)) * 100);
+        gameState.remainingMs -= intervalMs;
+        gameState.timeLeft = Math.max(0, gameState.remainingMs / 1000);
+        const percent = Math.max(0, (gameState.remainingMs / (totalSeconds * 1000)) * 100);
         dom.timerBar.style.width = `${percent}%`;
 
         // Alerte panique sous 35% de temps restant
@@ -788,11 +1089,11 @@ function startQuestionTimer() {
         }
 
         // Bips de stress dans les 3 dernières secondes
-        if (remainingMs <= 3000 && remainingMs % 1000 < 100 && remainingMs > 0) {
+        if (gameState.remainingMs <= 3000 && gameState.remainingMs % 1000 < 100 && gameState.remainingMs > 0) {
             sound.playTick();
         }
 
-        if (remainingMs <= 0) {
+        if (gameState.remainingMs <= 0) {
             clearInterval(gameState.timer);
             timeOutAnswer();
         }
@@ -898,7 +1199,7 @@ function proceedToNext() {
                 duration: 0.15,
                 onComplete: () => {
                     loadNextQuestion();
-                    gsap.to(dom.gameArea, { opacity: 1, duration: 0.2, clearProps: "all" });
+                    gsap.to(dom.gameArea, { opacity: 1, duration: 0.2, clearProps: "opacity" });
                 }
             });
         } else {
@@ -949,9 +1250,11 @@ function endBattle() {
             dom.resultArea.style.display = 'block';
 
             // Sauvegarde meilleur score
-            if (gameState.score > gameState.highScore) {
+            const previousHighScore = gameState.highScore;
+            const isNewHighScore = gameState.score > previousHighScore && gameState.score > 0;
+            if (isNewHighScore) {
                 gameState.highScore = gameState.score;
-                localStorage.setItem('kwizz_high_score', gameState.highScore.toString());
+                safeStorage.setItem('kwizz_high_score', gameState.highScore.toString());
                 dom.globalHighScore.textContent = gameState.highScore;
             }
 
@@ -959,7 +1262,7 @@ function endBattle() {
             if (gameState.daily) {
                 const prev = getDailyStatus();
                 if (!prev || gameState.score > prev.score) {
-                    localStorage.setItem('kwizz_daily_' + gameState.dailyDate, JSON.stringify({
+                    safeStorage.setItem('kwizz_daily_' + gameState.dailyDate, JSON.stringify({
                         score: gameState.score,
                         correct: gameState.correctCount,
                         date: gameState.dailyDate
@@ -969,7 +1272,7 @@ function endBattle() {
 
             // 🎖️ Thèmes explorés + badges
             const playedThemes = new Set([...getPlayedThemes(), gameState.category]);
-            localStorage.setItem('kwizz_played_themes', JSON.stringify([...playedThemes]));
+            safeStorage.setItem('kwizz_played_themes', JSON.stringify([...playedThemes]));
 
             const newlyBadges = checkBadges({
                 correctCount: gameState.correctCount,
@@ -997,29 +1300,51 @@ function endBattle() {
             let rankText = t('rank_b');
 
             if (gameState.lives <= 0) {
+                // 💀 PERDU : Musique de Défaite rétro
                 rankEmoji = '💀';
                 rankText = t('rank_ko');
-            } else if (gameState.correctCount >= 10) {
-                rankEmoji = '👑';
-                rankText = t('rank_s');
-                sound.playVictory();
-            } else if (gameState.correctCount >= 7) {
-                rankEmoji = '🏆';
-                rankText = t('rank_a');
-                sound.playVictory();
+                sound.playDefeatMusic();
+            } else if (isNewHighScore) {
+                // 🔥 NOUVEAU RECORD BATTU : Musique Royale de Record
+                if (gameState.correctCount >= 10) {
+                    rankEmoji = '👑';
+                    rankText = t('rank_s');
+                } else if (gameState.correctCount >= 7) {
+                    rankEmoji = '🏆';
+                    rankText = t('rank_a');
+                } else {
+                    rankEmoji = '⚡';
+                    rankText = t('rank_record');
+                }
+                sound.playRecordMusic();
             } else {
-                rankEmoji = '🎖️';
-                rankText = t('rank_b');
+                // 👑 GAGNÉ : Musique entraînante de Victoire
+                if (gameState.correctCount >= 10) {
+                    rankEmoji = '👑';
+                    rankText = t('rank_s');
+                } else if (gameState.correctCount >= 7) {
+                    rankEmoji = '🏆';
+                    rankText = t('rank_a');
+                } else {
+                    rankEmoji = '🎖️';
+                    rankText = t('rank_b');
+                }
+                sound.playVictoryMusic();
             }
 
             dom.rankBadge.textContent = rankEmoji;
             dom.rankTitle.textContent = rankText;
             dom.finalScore.textContent = gameState.score;
-            dom.scoreDetails.textContent = t('score_details', gameState.correctCount, gameState.questions.length, gameState.highScore);
+
+            if (isNewHighScore && gameState.lives > 0) {
+                dom.scoreDetails.textContent = `🔥 ${t('new_record_tag')} ! • ` + t('score_details', gameState.correctCount, gameState.questions.length, gameState.highScore);
+            } else {
+                dom.scoreDetails.textContent = t('score_details', gameState.correctCount, gameState.questions.length, gameState.highScore);
+            }
 
             gsap.fromTo(dom.resultArea,
                 { scale: 0.85, opacity: 0 },
-                { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)", clearProps: "all" }
+                { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)", clearProps: "transform,opacity" }
             );
         }
     });
@@ -1028,7 +1353,12 @@ function endBattle() {
 // BOUTONS REJOUER ET MENU
 dom.restartBtn.addEventListener('click', () => {
     sound.playClick();
-    startBattle();
+    if (gameState.daily && gameState.dailyDate) {
+        const daily = selectDailyQuestions(gameState.dailyDate);
+        startBattle(daily.questions);
+    } else {
+        startBattle();
+    }
 });
 
 dom.menuBtn.addEventListener('click', () => {
@@ -1122,6 +1452,7 @@ function updateJokerBtn() {
 }
 
 function showMenu() {
+    sound.stopAll();
     clearInterval(gameState.timer);
     updateDailyCard();
     renderBadgeStrip();
@@ -1132,7 +1463,7 @@ function showMenu() {
             dom.gameArea.style.display = 'none';
             dom.resultArea.style.display = 'none';
             dom.menuArea.style.display = 'block';
-            gsap.fromTo(dom.menuArea, { scale: 0.95, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, clearProps: "all" });
+            gsap.fromTo(dom.menuArea, { scale: 0.95, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, clearProps: "transform,opacity" });
         }
     });
 }

@@ -214,3 +214,215 @@ const QUESTIONS_DB = {
         ]
     }
 };
+
+
+const QUESTIONS_DB_EN = {
+    sport: {
+        easy: [
+            { q: "Which country won the 2018 FIFA World Cup?", options: ["France", "Croatia", "Brazil", "Germany"], a: "France" },
+            { q: "Which country won the 2022 FIFA World Cup?", options: ["Argentina", "France", "Morocco", "Brazil"], a: "Argentina" },
+            { q: "Who holds the 100m world record at 9.58 seconds?", options: ["Usain Bolt", "Tyson Gay", "Carl Lewis", "Asafa Powell"], a: "Usain Bolt" },
+            { q: "Which country holds the record for most FIFA World Cup titles (5)?", options: ["Brazil", "Germany", "Italy", "Argentina"], a: "Brazil" },
+            { q: "Which NBA superstar won 6 championships with the Chicago Bulls?", options: ["Michael Jordan", "Kobe Bryant", "LeBron James", "Shaquille O'Neal"], a: "Michael Jordan" },
+            { q: "What is the traditional national sport of Japan?", options: ["Sumo", "Judo", "Karate", "Kendo"], a: "Sumo" },
+            { q: "What is the regulation duration of a football (soccer) match without extra time?", options: ["90 minutes", "80 minutes", "100 minutes", "70 minutes"], a: "90 minutes" }
+        ],
+        medium: [
+            { q: "At which Argentine club did Diego Maradona start his professional career?", options: ["Argentinos Juniors", "Boca Juniors", "River Plate", "Newell's Old Boys"], a: "Argentinos Juniors" },
+            { q: "Which Cameroonian striker scored 4 goals at the 1990 World Cup at age 38?", options: ["Roger Milla", "Samuel Eto'o", "Patrick Mboma", "Rigobert Song"], a: "Roger Milla" },
+            { q: "In which country was volleyball invented in 1895?", options: ["United States", "Brazil", "England", "France"], a: "United States" },
+            { q: "Which Spanish cyclist won 5 consecutive Tours de France (1991–1995)?", options: ["Miguel Indurain", "Alberto Contador", "Pedro Delgado", "Carlos Sastre"], a: "Miguel Indurain" },
+            { q: "How many players per team are on the field in rugby union?", options: ["15", "13", "11", "17"], a: "15" },
+            { q: "What is the exact official distance of a marathon?", options: ["42.195 km", "40.000 km", "45.500 km", "38.250 km"], a: "42.195 km" }
+        ],
+        hard: [
+            { q: "Who set the men's marathon world record (2:00:35) in 2023?", options: ["Kelvin Kiptum", "Eliud Kipchoge", "Kenenisa Bekele", "Haile Gebrselassie"], a: "Kelvin Kiptum" },
+            { q: "Which traditional Afghan equestrian sport is played with a goat carcass?", options: ["Buzkashi", "Polo", "Rodeo", "Fantasia"], a: "Buzkashi" },
+            { q: "Which Ethiopian runner won both the 5,000m and 10,000m at the 2008 Beijing Olympics?", options: ["Kenenisa Bekele", "Haile Gebrselassie", "Sileshi Sihine", "Mo Farah"], a: "Kenenisa Bekele" },
+            { q: "Who was the first Asian-born player in Major League Baseball?", options: ["Chan Ho Park", "Shin-Soo Choo", "Hyun-Jin Ryu", "Ichiro Suzuki"], a: "Chan Ho Park" },
+            { q: "What is the historic Cairo football derby between Al Ahly and Zamalek called?", options: ["The Cairo Derby", "Clash of the Pyramids", "Nile Classico", "Africa Derby"], a: "The Cairo Derby" }
+        ]
+    },
+
+    cinema: {
+        easy: [
+            { q: "In 'Star Wars', what is Darth Vader's real name?", options: ["Anakin Skywalker", "Luke Skywalker", "Obi-Wan Kenobi", "Han Solo"], a: "Anakin Skywalker" },
+            { q: "Which actor plays Jack Dawson in 'Titanic'?", options: ["Leonardo DiCaprio", "Brad Pitt", "Johnny Depp", "Tom Cruise"], a: "Leonardo DiCaprio" },
+            { q: "Which Pixar movie features a house lifted into the sky by balloons?", options: ["Up", "Toy Story", "Wall-E", "Coco"], a: "Up" },
+            { q: "Which Disney animated film features a lion cub named Simba?", options: ["The Lion King", "Tarzan", "Madagascar", "The Jungle Book"], a: "The Lion King" },
+            { q: "What was the first official film in the Marvel Cinematic Universe (2008)?", options: ["Iron Man", "Thor", "Captain America", "The Incredible Hulk"], a: "Iron Man" },
+            { q: "In 'Harry Potter', what is the first name of Harry's red-haired best friend?", options: ["Ron", "Neville", "Draco", "Fred"], a: "Ron" }
+        ],
+        medium: [
+            { q: "Who directed 'Inception' and 'Interstellar'?", options: ["Christopher Nolan", "Steven Spielberg", "Denis Villeneuve", "James Cameron"], a: "Christopher Nolan" },
+            { q: "In 'The Matrix', which pill lets you stay in the simulated illusion?", options: ["The blue pill", "The red pill", "The yellow pill", "The green pill"], a: "The blue pill" },
+            { q: "Who played the Joker in 'The Dark Knight' (2008)?", options: ["Heath Ledger", "Joaquin Phoenix", "Jack Nicholson", "Jared Leto"], a: "Heath Ledger" },
+            { q: "Which actress won the Academy Award for 'La La Land'?", options: ["Emma Stone", "Anne Hathaway", "Jennifer Lawrence", "Natalie Portman"], a: "Emma Stone" },
+            { q: "What speed must the DeLorean reach to travel through time in 'Back to the Future'?", options: ["88 mph", "100 mph", "66 mph", "120 mph"], a: "88 mph" },
+            { q: "Which French film holds the all-time box office admission record in France?", options: ["Bienvenue chez les Ch'tis", "Intouchables", "La Grande Vadrouille", "Amélie"], a: "Bienvenue chez les Ch'tis" }
+        ],
+        hard: [
+            { q: "Which film won the Oscar for Best Picture in 1994 ahead of 'Pulp Fiction'?", options: ["Schindler's List", "Forrest Gump", "The Shawshank Redemption", "The Lion King"], a: "Schindler's List" },
+            { q: "In 'Pulp Fiction', what is the combination on the mysterious briefcase?", options: ["666", "777", "123", "999"], a: "666" },
+            { q: "Who directed the western 'Django Unchained'?", options: ["Quentin Tarantino", "Martin Scorsese", "Coen Brothers", "David Fincher"], a: "Quentin Tarantino" },
+            { q: "What is the name of the fictional African kingdom in 'Coming to America'?", options: ["Zamunda", "Wakanda", "Genovia", "Sokovia"], a: "Zamunda" },
+            { q: "In 'Fight Club', what is the first rule of Fight Club?", options: ["You do not talk about Fight Club", "Always obey Tyler", "Bare-knuckle fights only", "One fight at a time"], a: "You do not talk about Fight Club" }
+        ]
+    },
+
+    tech: {
+        easy: [
+            { q: "What does the acronym HTML stand for?", options: ["HyperText Markup Language", "HyperTech Modern Language", "Home Tool Markup Link", "High Transfer Machine Logic"], a: "HyperText Markup Language" },
+            { q: "Which language is primarily used to style web pages?", options: ["CSS", "HTML", "C++", "SQL"], a: "CSS" },
+            { q: "In Python, which standard function prints text to the terminal?", options: ["print()", "echo()", "console.log()", "display()"], a: "print()" },
+            { q: "Which version control system is the global standard for developers?", options: ["Git", "SVN", "Mercurial", "Perforce"], a: "Git" },
+            { q: "On the web, which HTTP status code means 'Not Found'?", options: ["404", "500", "403", "301"], a: "404" },
+            { q: "Which language runs natively in web browsers on the client side?", options: ["JavaScript", "Python", "PHP", "Java"], a: "JavaScript" }
+        ],
+        medium: [
+            { q: "Who is the creator of the Linux kernel?", options: ["Linus Torvalds", "Richard Stallman", "Steve Jobs", "Bill Gates"], a: "Linus Torvalds" },
+            { q: "What does the acronym API stand for in software development?", options: ["Application Programming Interface", "Advanced Program Instruction", "Automated Process Integration", "Application Protocol Index"], a: "Application Programming Interface" },
+            { q: "Which major tech company created and maintains React?", options: ["Meta (Facebook)", "Google", "Microsoft", "Twitter"], a: "Meta (Facebook)" },
+            { q: "What does SQL stand for in relational databases?", options: ["Structured Query Language", "Standard Question Logic", "System Query Link", "Simple Query Layout"], a: "Structured Query Language" },
+            { q: "Which programming language shares its name with an Indonesian island?", options: ["Java", "Ruby", "Kotlin", "Swift"], a: "Java" },
+            { q: "Which Git command records staged changes into the repository history?", options: ["git commit", "git push", "git save", "git record"], a: "git commit" }
+        ],
+        hard: [
+            { q: "Who is credited with inventing the World Wide Web at CERN in 1989?", options: ["Tim Berners-Lee", "Vint Cerf", "Alan Turing", "Marc Andreessen"], a: "Tim Berners-Lee" },
+            { q: "What does the acronym JSON stand for?", options: ["JavaScript Object Notation", "Java System Online Node", "JavaScript Open Network", "Joint Standard Object Name"], a: "JavaScript Object Notation" },
+            { q: "What type of database is MongoDB?", options: ["NoSQL (document-oriented)", "Relational SQL", "Graph", "In-memory key-value"], a: "NoSQL (document-oriented)" },
+            { q: "In modern JavaScript, which keyword declares a block-scoped non-reassignable variable?", options: ["const", "let", "var", "static"], a: "const" },
+            { q: "Which secure protocol succeeds HTTP by encrypting traffic with TLS?", options: ["HTTPS", "SSH", "FTP", "DNSSEC"], a: "HTTPS" }
+        ]
+    },
+
+    histoire: {
+        easy: [
+            { q: "In what year did the French Revolution begin?", options: ["1789", "1799", "1804", "1776"], a: "1789" },
+            { q: "What is the largest and deepest ocean on Earth?", options: ["Pacific Ocean", "Atlantic Ocean", "Indian Ocean", "Arctic Ocean"], a: "Pacific Ocean" },
+            { q: "Which famous wall fell in 1989, marking the end of the Cold War?", options: ["The Berlin Wall", "The Great Wall of China", "Hadrian's Wall", "The Warsaw Wall"], a: "The Berlin Wall" },
+            { q: "Which explorer reached the Americas in 1492?", options: ["Christopher Columbus", "Vasco da Gama", "Ferdinand Magellan", "Jacques Cartier"], a: "Christopher Columbus" },
+            { q: "Which Asian country is nicknamed 'The Land of the Rising Sun'?", options: ["Japan", "China", "South Korea", "Vietnam"], a: "Japan" },
+            { q: "What was the capital of the ancient Roman Empire?", options: ["Rome", "Athens", "Alexandria", "Constantinople"], a: "Rome" }
+        ],
+        medium: [
+            { q: "What is the official capital city of Australia?", options: ["Canberra", "Sydney", "Melbourne", "Brisbane"], a: "Canberra" },
+            { q: "What is the longest river flowing entirely within France?", options: ["The Loire", "The Seine", "The Rhône", "The Garonne"], a: "The Loire" },
+            { q: "In which South American country is the citadel of Machu Picchu located?", options: ["Peru", "Mexico", "Bolivia", "Chile"], a: "Peru" },
+            { q: "Which country has the largest land area in the world?", options: ["Russia", "Canada", "China", "United States"], a: "Russia" },
+            { q: "What was France's currency before the introduction of the Euro?", options: ["The French Franc", "The Livre tournois", "The Florin", "The Écu"], a: "The French Franc" },
+            { q: "Who was President of the United States for most of World War II?", options: ["Franklin D. Roosevelt", "Harry Truman", "Dwight Eisenhower", "Theodore Roosevelt"], a: "Franklin D. Roosevelt" }
+        ],
+        hard: [
+            { q: "What is the smallest sovereign country in the world by land area?", options: ["Vatican City", "Monaco", "San Marino", "Liechtenstein"], a: "Vatican City" },
+            { q: "Which famous British ocean liner sank in 1912 after hitting an iceberg?", options: ["RMS Titanic", "RMS Lusitania", "HMHS Britannic", "RMS Olympic"], a: "RMS Titanic" },
+            { q: "What is the largest hot desert in the world?", options: ["The Sahara", "The Gobi Desert", "The Atacama Desert", "The Kalahari"], a: "The Sahara" },
+            { q: "In what year was slavery permanently abolished in France under the Second Republic?", options: ["1848", "1794", "1802", "1865"], a: "1848" },
+            { q: "Which French emperor was exiled to and died on the island of Saint Helena?", options: ["Napoleon I", "Napoleon III", "Louis-Philippe", "Charles X"], a: "Napoleon I" }
+        ]
+    },
+
+    science: {
+        easy: [
+            { q: "Which planet in our solar system is closest to the Sun?", options: ["Mercury", "Venus", "Mars", "Neptune"], a: "Mercury" },
+            { q: "What is the exact chemical formula for pure water?", options: ["H2O", "CO2", "NaCl", "O2"], a: "H2O" },
+            { q: "Which vital organ pumps blood throughout the human body?", options: ["The heart", "The lungs", "The liver", "The kidneys"], a: "The heart" },
+            { q: "What is the largest mammal living on Earth?", options: ["The blue whale", "The African elephant", "The sperm whale", "The whale shark"], a: "The blue whale" },
+            { q: "Which universal force keeps us pulled toward the ground?", options: ["Gravity", "Magnetism", "Centrifugal force", "Inertia"], a: "Gravity" },
+            { q: "How many legs does an adult spider have?", options: ["8", "6", "10", "12"], a: "8" }
+        ],
+        medium: [
+            { q: "How many bones are in the average adult human skeleton?", options: ["206", "180", "245", "300"], a: "206" },
+            { q: "Which gas makes up about 78% of Earth's atmosphere?", options: ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"], a: "Nitrogen" },
+            { q: "Which legendary scientist formulated the theory of relativity?", options: ["Albert Einstein", "Isaac Newton", "Niels Bohr", "Galileo Galilei"], a: "Albert Einstein" },
+            { q: "What is the approximate speed of light in a vacuum?", options: ["300,000 km/s", "150,000 km/s", "30,000 km/s", "1,000,000 km/s"], a: "300,000 km/s" },
+            { q: "What is the largest organ by surface area and weight in the human body?", options: ["The skin", "The liver", "The intestine", "The brain"], a: "The skin" },
+            { q: "Which metal, liquid at room temperature, was once used in thermometers?", options: ["Mercury", "Lead", "Zinc", "Tin"], a: "Mercury" }
+        ],
+        hard: [
+            { q: "What is the lightest and most abundant chemical element in the universe?", options: ["Hydrogen", "Helium", "Carbon", "Oxygen"], a: "Hydrogen" },
+            { q: "Which subatomic particle carries a negative electric charge?", options: ["The electron", "The proton", "The neutron", "The neutrino"], a: "The electron" },
+            { q: "Which biological process lets plants convert sunlight into organic matter?", options: ["Photosynthesis", "Fermentation", "Mitosis", "Osmosis"], a: "Photosynthesis" },
+            { q: "Which organelle is known as the powerhouse of the cell?", options: ["The mitochondrion", "The ribosome", "The Golgi apparatus", "The lysosome"], a: "The mitochondrion" },
+            { q: "What is the standard unit of measurement for sound frequency?", options: ["Hertz (Hz)", "Decibel (dB)", "Watt (W)", "Pascal (Pa)"], a: "Hertz (Hz)" }
+        ]
+    },
+
+    musique: {
+        easy: [
+            { q: "Which legendary singer is known worldwide as 'The King of Pop'?", options: ["Michael Jackson", "Prince", "Elvis Presley", "Freddie Mercury"], a: "Michael Jackson" },
+            { q: "Which iconic British rock band wrote 'Bohemian Rhapsody'?", options: ["Queen", "The Beatles", "Led Zeppelin", "Pink Floyd"], a: "Queen" },
+            { q: "How many strings does a standard classical guitar have?", options: ["6", "4", "7", "8"], a: "6" },
+            { q: "Which music genre born in Jamaica was popularized globally by Bob Marley?", options: ["Reggae", "Ska", "Calypso", "Afrobeat"], a: "Reggae" },
+            { q: "Which acoustic keyboard instrument traditionally has 88 keys?", options: ["The piano", "The organ", "The harpsichord", "The accordion"], a: "The piano" },
+            { q: "Which famous rock band consisted of John, Paul, George, and Ringo?", options: ["The Beatles", "The Rolling Stones", "The Who", "The Doors"], a: "The Beatles" }
+        ],
+        medium: [
+            { q: "Which composer became deaf while still writing his 9th Symphony?", options: ["Ludwig van Beethoven", "Wolfgang Amadeus Mozart", "Johann Sebastian Bach", "Frédéric Chopin"], a: "Ludwig van Beethoven" },
+            { q: "Which legendary rock band wrote 'Stairway to Heaven'?", options: ["Led Zeppelin", "Deep Purple", "Black Sabbath", "The Eagles"], a: "Led Zeppelin" },
+            { q: "Which three-valve brass wind instrument is iconic in jazz?", options: ["The trumpet", "The saxophone", "The clarinet", "The trombone"], a: "The trumpet" },
+            { q: "Which country won the very first Eurovision Song Contest in 1956?", options: ["Switzerland", "France", "Italy", "Luxembourg"], a: "Switzerland" },
+            { q: "Who sings the global hits 'Rocket Man' and 'Your Song'?", options: ["Elton John", "David Bowie", "Phil Collins", "Billy Joel"], a: "Elton John" },
+            { q: "How many movements typically make up a classical symphony?", options: ["4", "3", "5", "2"], a: "4" }
+        ],
+        hard: [
+            { q: "Who was the legendary Austrian conductor of the Berlin Philharmonic?", options: ["Herbert von Karajan", "Leonard Bernstein", "Arturo Toscanini", "Claudio Abbado"], a: "Herbert von Karajan" },
+            { q: "Which bowed string instrument is slightly larger and deeper in pitch than the violin?", options: ["The viola", "The cello", "The double bass", "The mandolin"], a: "The viola" },
+            { q: "Which British band released 'The Dark Side of the Moon' in 1973?", options: ["Pink Floyd", "Genesis", "King Crimson", "Yes"], a: "Pink Floyd" },
+            { q: "In Italian musical terminology, what does 'Largo' mean?", options: ["Very slow and stately", "Fast and lively", "Soft and moderate", "Gradually speeding up"], a: "Very slow and stately" },
+            { q: "Which virtuoso jazz trumpeter who sang 'What a Wonderful World' was nicknamed Satchmo?", options: ["Louis Armstrong", "Miles Davis", "Dizzy Gillespie", "Chet Baker"], a: "Louis Armstrong" }
+        ]
+    },
+
+    culture: {
+        easy: [
+            { q: "Which famous French author wrote 'Les Misérables'?", options: ["Victor Hugo", "Émile Zola", "Gustave Flaubert", "Marcel Proust"], a: "Victor Hugo" },
+            { q: "In ancient Greek mythology, which god ruled from the top of Mount Olympus?", options: ["Zeus", "Poseidon", "Hades", "Apollo"], a: "Zeus" },
+            { q: "Which London detective living at 221B Baker Street was created by Arthur Conan Doyle?", options: ["Sherlock Holmes", "Hercule Poirot", "Arsène Lupin", "Philip Marlowe"], a: "Sherlock Holmes" },
+            { q: "How many colors are traditionally listed in a rainbow?", options: ["7", "5", "8", "6"], a: "7" },
+            { q: "What is the official currency of the United Kingdom?", options: ["Pound sterling", "Euro", "Dollar", "Krona"], a: "Pound sterling" },
+            { q: "In which city can you see Leonardo da Vinci's 'Mona Lisa'?", options: ["Paris", "Rome", "Florence", "London"], a: "Paris" }
+        ],
+        medium: [
+            { q: "How many letters are in the classical Greek alphabet, from Alpha to Omega?", options: ["24", "26", "22", "28"], a: "24" },
+            { q: "Who wrote the dystopian surveillance novel '1984'?", options: ["George Orwell", "Aldous Huxley", "Ray Bradbury", "Philip K. Dick"], a: "George Orwell" },
+            { q: "In which Shakespearean tragedy does a Danish prince ask 'To be, or not to be'?", options: ["Hamlet", "Macbeth", "Othello", "King Lear"], a: "Hamlet" },
+            { q: "In which ancient civilization were the first Olympic Games held?", options: ["Greece", "Egypt", "Rome", "Persia"], a: "Greece" },
+            { q: "Which Renaissance artist painted the ceiling of the Sistine Chapel?", options: ["Michelangelo", "Raphael", "Leonardo da Vinci", "Botticelli"], a: "Michelangelo" },
+            { q: "Who sculpted the famous bronze statue 'The Thinker'?", options: ["Auguste Rodin", "Camille Claudel", "Antoine Bourdelle", "Donatello"], a: "Auguste Rodin" }
+        ],
+        hard: [
+            { q: "Which mythological creature with a lion's body posed the riddle of morning, noon, and night?", options: ["The Sphinx", "The Chimera", "The Minotaur", "The Lernaean Hydra"], a: "The Sphinx" },
+            { q: "Which ancient Greek philosopher was sentenced to drink hemlock in Athens in 399 BC?", options: ["Socrates", "Plato", "Aristotle", "Epicurus"], a: "Socrates" },
+            { q: "Which Russian author wrote 'War and Peace' and 'Anna Karenina'?", options: ["Leo Tolstoy", "Fyodor Dostoevsky", "Anton Chekhov", "Alexander Pushkin"], a: "Leo Tolstoy" },
+            { q: "In which northern Italian city is Shakespeare's 'Romeo and Juliet' set?", options: ["Verona", "Venice", "Florence", "Milan"], a: "Verona" },
+            { q: "Which French classical playwright wrote 'The Misanthrope' and 'Tartuffe'?", options: ["Molière", "Jean Racine", "Pierre Corneille", "Beaumarchais"], a: "Molière" }
+        ]
+    },
+
+    gastronomie: {
+        easy: [
+            { q: "Which country is Pizza Margherita originally from?", options: ["Italy", "Greece", "Spain", "France"], a: "Italy" },
+            { q: "What is the main essential ingredient in traditional guacamole?", options: ["Avocado", "Tomato", "Cucumber", "Green pepper"], a: "Avocado" },
+            { q: "Which alcoholic beverage is made exclusively from fermented grapes?", options: ["Wine", "Beer", "Cider", "Sake"], a: "Wine" },
+            { q: "Which iconic Japanese dish pairs vinegared rice with raw fish?", options: ["Sushi", "Ramen", "Gyoza", "Tempura"], a: "Sushi" },
+            { q: "Which orchard fruit is used as the base to make traditional cider?", options: ["Apple", "Pear", "Grape", "Cherry"], a: "Apple" },
+            { q: "Which famous sauce is made from mayonnaise mixed with chopped herbs and capers?", options: ["Tartar sauce", "Béchamel", "Hollandaise", "Vinaigrette"], a: "Tartar sauce" }
+        ],
+        medium: [
+            { q: "From which country does the croissant historically descend via the kipferl?", options: ["Austria", "France", "Germany", "Switzerland"], a: "Austria" },
+            { q: "Which traditional Swiss cheese is famous for its large holes?", options: ["Emmental", "Gruyère", "Comté", "Appenzeller"], a: "Emmental" },
+            { q: "Which vegetable makes people cry when sliced due to volatile sulfur compounds?", options: ["Onion", "Shallot", "Leek", "Garlic"], a: "Onion" },
+            { q: "Which clear distilled spirit is iconic in Russia and Poland?", options: ["Vodka", "Gin", "Rum", "Tequila"], a: "Vodka" },
+            { q: "Which prized gourmet mushroom is nicknamed the 'black diamond'?", options: ["Black truffle", "Porcini", "Morel", "Chanterelle"], a: "Black truffle" },
+            { q: "Which grain is the traditional base for making Italian pasta?", options: ["Durum wheat", "Soft wheat", "Rye", "Spelt"], a: "Durum wheat" }
+        ],
+        hard: [
+            { q: "Which precious spice harvested from crocus stigmas is the most expensive by weight?", options: ["Saffron", "Bourbon vanilla", "Cardamom", "Clove"], a: "Saffron" },
+            { q: "From which Italian region does traditional Bolognese ragù originate?", options: ["Emilia-Romagna", "Tuscany", "Lombardy", "Piedmont"], a: "Emilia-Romagna" },
+            { q: "Which classic Cuban cocktail combines white rum, fresh mint, lime, and soda water?", options: ["Mojito", "Daiquiri", "Piña Colada", "Caipirinha"], a: "Mojito" },
+            { q: "What is the culinary term for cooking food sealed in a pouch at low temperature in water?", options: ["Sous vide", "Braising", "Poaching", "Confit"], a: "Sous vide" },
+            { q: "Which South American bean with almond and vanilla notes is used in fine desserts?", options: ["Tonka bean", "Cocoa bean", "Nutmeg", "Star anise"], a: "Tonka bean" }
+        ]
+    }
+};
